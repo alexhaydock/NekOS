@@ -2,7 +2,7 @@
   description = "NekOS Kernel";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/25.11";
+    nixpkgs.url = "github:NixOS/nixpkgs/26.05";
   };
 
   outputs = { self, nixpkgs }:
@@ -24,21 +24,23 @@
 
         let
           # Define kernel version, download path and Alpine configs to use
-          version = "6.18.1";
+          version = "7.3.3";
 
           src = pkgs.fetchurl {
-            url = "https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-${version}.tar.xz";
-            sha256 = "sha256-0KeL8/DRKqoQrzta3K7VvHZ7W3hwXl74hdXpMLcuJdU=";
+            url = "https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-${version}.tar.xz";
+            sha256 = "sha256-ecZt3mbNlod/zej302rslGsfQj0rl7WnsXUbdcdk89E=";
           };
 
+          # https://github.com/alpinelinux/aports/blob/master/main/linux-lts/virt.x86_64.config
           x86Config = pkgs.fetchurl {
-            url = "https://raw.githubusercontent.com/alpinelinux/aports/437e32efe599ae6127d04f6c5ba14b52d644d54a/main/linux-lts/virt.x86_64.config";
-            sha256 = "sha256-KSJ8e+eeqz4rfQoDstMWNJdJg8JMiSMgpzVAboCmDGc=";
+            url = "https://raw.githubusercontent.com/alpinelinux/aports/c500af849df189c105f94973015f8f11270a7e75/main/linux-lts/virt.x86_64.config";
+            sha256 = "sha256-BCYTUSdPhMSS0O773LEtba9e0Uj8p7krqbs/ILE3J+A=";
           };
 
+          # https://github.com/alpinelinux/aports/blob/master/main/linux-lts/virt.aarch64.config
           aarch64Config = pkgs.fetchurl {
-            url = "https://raw.githubusercontent.com/alpinelinux/aports/437e32efe599ae6127d04f6c5ba14b52d644d54a/main/linux-lts/virt.aarch64.config";
-            sha256 = "sha256-Eg69iJut3kvK85QyWq4vq3POLvPBjTCtQPlEOzuia2k=";
+            url = "https://raw.githubusercontent.com/alpinelinux/aports/c500af849df189c105f94973015f8f11270a7e75/main/linux-lts/virt.aarch64.config";
+            sha256 = "sha256-SdvUWF/pM3Fk9Eilvsqrn17SFdFjVbh3zEYh7hcm1Gg=";
           };
 
           inherit (pkgs.stdenv.hostPlatform) isx86_64 isAarch64;
@@ -125,6 +127,11 @@
                 scripts/config --disable SYSTEM_REVOCATION_KEYS
                 scripts/config --disable SYSTEM_TRUSTED_KEYS
                 make olddefconfig
+
+                # Enable SEV-SNP guest support
+                scripts/config --enable AMD_MEM_ENCRYPT
+                scripts/config --enable SEV_GUEST
+                scripts/config --enable UNACCEPTED_MEMORY
 
                 # Enable/configure some tweaks for NekOS
                 scripts/config --enable LOGO
