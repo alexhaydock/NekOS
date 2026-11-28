@@ -40,7 +40,7 @@
           # https://github.com/alpinelinux/aports/blob/master/main/linux-lts/virt.aarch64.config
           aarch64Config = pkgs.fetchurl {
             url = "https://raw.githubusercontent.com/alpinelinux/aports/c500af849df189c105f94973015f8f11270a7e75/main/linux-lts/virt.aarch64.config";
-            sha256 = "sha256-Eg69iJut3kvK85QyWq4vq3POLvPBjTCtQPlEOzuia2k=";
+            sha256 = "sha256-SdvUWF/pM3Fk9Eilvsqrn17SFdFjVbh3zEYh7hcm1Gg=";
           };
 
           inherit (pkgs.stdenv.hostPlatform) isx86_64 isAarch64;
